@@ -2,9 +2,10 @@
 
 覆盖：本仓根
 
-- 目的：调用工具前拦住写转义的人（`tool_call`）；已经落盘的转义在 `tool_result` 与 `message_end` 还原。
-- 机器判据：`npm run verify`（= `npm test` + `bin/all.mjs --selftest` + 总闸 `scripts/gate.mjs`）
-- 能改哪里：这个仓内的文件；跨仓改动要先说明那是另一个 ownership。
+- 目的：`tool_call` 前检查工具参数里的连续 `\uXXXX` 段；达到 `block.min` 即拒绝调用。本插件不重写参数，也不编辑已落盘会话。
+- 机器判据：`npm run verify`（总闸、测试、指纹及安装钩子自测）。
+- 生效位置：`~/.pi/agent/extensions/pi-escape-guard/`；本机为项目仓库的 junction。
+- 能改哪里：本仓源码与文档；跨仓改动须检查各自 ownership。
 
 ## 改之前
 
@@ -12,4 +13,5 @@
 - 只跑好样本会绿的不算判据：带 `--selftest` 的必须一起跑（总闸已经这么做）。
 - 改 `README.md` 会让它的 sha256 变，`scripts/check-dtt-fingerprint.mjs` 会红。按 `node verify-dtt.mjs --fingerprint` 的新值更新 `SIGN-OFF-DTT.md` 后重签。
 - 配置默认值只有一处：`src/config.ts` 的 `DEFAULTS`。`SETTINGS.md` 与它不一致时以代码为准。
-- `scripts/check-doc-accuracy.mjs` 与 sentry 那份必须行为一致，`check-mirror.mjs` 盯着这条。
+- `scripts/check-doc-accuracy.mjs` 检查 README、SETTINGS 与 agent 文档中的配置键、默认值和路径。
+- `scripts/check-mirror.mjs` 对拍本仓与 think-sentry 的文档校验器；实现保持一致，文档源路径按各仓定义。

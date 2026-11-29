@@ -10,10 +10,10 @@
       "ownership": {
         "escape-guard": {
           "path": ".",
-          "purpose": "把落进会话记录的字面 unicode 转义还原；只对 thinking 槽位动手。",
+          "purpose": "在 tool_call 前拒绝含过量连续 Unicode 转义的工具参数；不改写会话记录。",
           "checks": [
-            "npm test",
-            "node bin/mutate.mjs --unique"
+            "npm run verify",
+            "node scripts/check-doc-accuracy.mjs"
           ],
           "agentDoc": "docs/for-agents/escape-guard.md"
         }
