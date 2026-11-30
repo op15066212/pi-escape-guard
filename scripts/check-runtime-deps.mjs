@@ -33,15 +33,16 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, "..");
 const PKG = path.join(REPO, "package.json");
 
-/** 开发面允许的依赖：只有类型与编译器。 */
-const DEV_ALLOW = [/^@types\//, /^typescript$/];
+/** 开发面允许的依赖：类型、编译器，以及只在 tsc 中使用的 Pi 官方类型契约。 */
+const DEV_ALLOW = [/^@types\//, /^typescript$/, /^@earendil-works\/pi-coding-agent$/];
 
+// @earendil-works/pi-coding-agent 仅提供开发期 ExtensionAPI 类型，不进入运行时副本。
 export function depProblems(pkg) {
   const out = [];
   const deps = Object.keys(pkg.dependencies || {});
   for (const d of deps) out.push("运行时依赖 " + d + "：生效副本里没有 node_modules，插件会静默加载失败");
   for (const d of Object.keys(pkg.devDependencies || {})) {
-    if (!DEV_ALLOW.some((re) => re.test(d))) out.push("devDependency " + d + " 不在允许清单（只允许 @types/* 与 typescript）");
+    if (!DEV_ALLOW.some((re) => re.test(d))) out.push("devDependency " + d + " 不在允许清单（只允许 @types/*、typescript 与 Pi 官方类型契约）");
   }
   // optionalDependencies / peerDependencies 同样是运行时面，一起管。
   for (const f of ["optionalDependencies", "peerDependencies"]) {
@@ -54,6 +55,7 @@ if (import.meta.main && process.argv.includes("--selftest")) {
   const cases = [
     ["空依赖 → 绿", depProblems({}).length === 0],
     ["@types/node + typescript → 绿", depProblems({ devDependencies: { "@types/node": "^26", typescript: "^7" } }).length === 0],
+    ["Pi 官方类型契约只在开发面 -> 绿", depProblems({ devDependencies: { "@earendil-works/pi-coding-agent": "^1.7.0" } }).length === 0],
     ["有 dependencies → 红", depProblems({ dependencies: { zod: "^3" } }).length === 1],
     ["越界 devDependency → 红", depProblems({ devDependencies: { husky: "^9" } }).length === 1],
     ["optionalDependencies 也算运行时面 → 红", depProblems({ optionalDependencies: { fsevents: "^2" } }).length === 1]

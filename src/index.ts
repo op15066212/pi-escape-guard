@@ -7,6 +7,7 @@
 // 因此这里只注册**一个钩子**。配置不进 session_start 缓存，而是在 tool_call 里现读：
 // tool_call 每轮只来几次，读一个 200 字节的 JSON 约 0.1ms；换来的是改完配置下一次调用
 // 就生效，不用等下一个会话。少一个钩子，也少一处「配好了 ≠ 生效了」。
+import type { ExtensionAPI, ToolCallEvent } from "@earendil-works/pi-coding-agent";
 import { ensureConfig, readConfig } from "./config.ts";
 import { forEachEscapeRun } from "./scan.ts";
 
@@ -19,7 +20,7 @@ export default async function installGuard(pi: any) {
   // 判据：event.input 里有成串的转义就拒。不看位置、不看上下文。
   // 要问的问题不是「这段该不该还原」，而是「你写这段参数时本来可以直接写中文吗」。
   // 门槛由 block.min 控制（默认 3）：正则字符类里那种两个转义的写法是必要的，不拦。
-  pi.on("tool_call", async (event: any) => {
+  pi.on("tool_call", async (event: ToolCallEvent) => {
     const cfg = readConfig();
     if (!cfg.on || !cfg.block.on) return undefined;
     // 遍历原值里每个字符串，不先 JSON.stringify。
@@ -37,7 +38,7 @@ export default async function installGuard(pi: any) {
         if (firstSeg === null) firstSeg = seg;
       });
     };
-    const walk = (v: any, depth: number): void => {
+    const walk = (v: unknown, depth: number): void => {
       if (depth > 20) return; // 防御：极深的嵌套不追
       if (typeof v === "string") scanText(v);
       else if (Array.isArray(v)) for (const x of v) walk(x, depth + 1);
