@@ -1,6 +1,6 @@
-# SIGN-OFF · 依赖类型理论作为唯一元理论
+# SIGN-OFF（签字）· 依赖类型理论作为唯一元理论
 
-本文件钉住三件事：元理论写在 `README.md`、判据能跑、指纹对得上。指纹一变，签名作废。
+本文件钉住三件事：元理论写在 `README.md`、判据（判断对错的依据）能跑、指纹对得上。指纹一变，签名作废。
 
 | 项 | 值 |
 | --- | --- |
@@ -9,9 +9,15 @@
 | 判据 | `node verify-dtt.mjs` → 期望 rc=0 |
 | 坏样本 | `node verify-dtt.mjs --selftest` → 期望 5/5 全红 |
 | 指纹一致 | `node scripts/check-dtt-fingerprint.mjs` → 期望 rc=0；本表那行与现值不同就红 |
-| 指纹 | `bdd9f86ab8c91d37cb422c3340bbc507b45b631f6af5633f598fda4e356d8b9f` |
+| 指纹 | `395748dcc4d1bddcda0184609fadaa24782b032b923c65fbd332912ba2ae732b` |
 | 既有测试 | `npm test` |
 | sorry | 无 |
+
+三件事各有命令：
+
+- 元理论写在 `README.md`，改它会让指纹变。
+- 判据能跑：`node verify-dtt.mjs` 返回 0。
+- 指纹对得上：`node scripts/check-dtt-fingerprint.mjs` 返回 0。
 
 ## 乙方（改动方）
 
