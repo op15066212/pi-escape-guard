@@ -2,6 +2,15 @@
 
 ## Doc Bridge 路由与运行事实
 
-命题：Doc Bridge agent 文档准确说明插件只在 `tool_call` 前检查参数，不改写已落盘会话；路由检查与实际仓库判据一致。
+命题：Doc Bridge agent 文档准确说明插件只在 `tool_call` 前检查参数，不改写已经写进文件的会话；路由检查与实际仓库的检查办法一致。
 
-证明项：`npm run verify` 与 `npm exec -- ak-docs query package escape-guard --agent`，各期望 rc=0；总闸核对文档路径、镜像判据及安装钩子。反例：恢复旧的“还原已落盘转义”描述或登记不存在的判据命令，文档准确性/路径检查应红。
+证明项：`npm run verify` 与 `npm exec -- ak-docs query package escape-guard --agent`，各期望 rc=0；总闸核对文档路径、镜像检查及安装钩子。反例：恢复旧的“还原已写进文件的转义”描述或登记不存在的检查命令，文档准确性/路径检查应红。
+
+## 形式化验证（Lean 4）
+
+命题：本文件写的判定规则有可计算的模型，与代码同构的那一层由定理固定，不靠读注释相信。
+
+- 证明项：`cd C:/Users/15066212pp/.pi/agent/formal && lake build` → 期望 rc=0（实测 rc=0，7 个构建任务）。
+- 模型：`formal/Formal/Escape.lean`；定理：count_all、count_none、blocks_all、blocks_short。
+- 反例：把阈值比较改成相反方向、或换一种计数办法，对应定理不再成立，文件内已列出。
+- 边界：形式化覆盖判定模型（计数、阈值、容斥），不覆盖整仓语义；实现与模型的一致性由本仓测试与总检查支撑。
