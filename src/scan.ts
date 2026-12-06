@@ -14,6 +14,10 @@ const SEG = /(?:\\u[0-9a-fA-F]{4}(?:\\[nt])?)+/g;
 
 /** Visit matching runs without retaining an array of every run. Returns the number visited. */
 export function forEachEscapeRun(text: string, min: number, visit: (at: number, seg: string, count: number) => void): number {
+  // 快路径：SEG 的每个匹配都必须以反斜杠开头，所以没有反斜杠的文本不可能命中。
+  // 工具入参里常带上兆级正文（写文件、粘贴大段代码），对它们跑全量正则只为了得出「零命中」。
+  // includes 是单次线性扫，且比正则引擎便宜得多；命中与否的判据完全不变。
+  if (!text.includes("\\")) return 0;
   let found = 0;
   for (const m of text.matchAll(SEG)) {
     const seg = m[0];

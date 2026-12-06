@@ -72,3 +72,13 @@ test("回调扫描与数组接口逐项一致", () => {
   assert.equal(count, expected.length);
   assert.deepEqual(seen, expected);
 });
+
+// 快路径的判据：没有反斜杠的文本一定零命中，且大文本不能因为「先找反斜杠」而漏判。
+// 反例：把快路径写成 text.includes("u")，\uXXXX 仍然命中，但「只有反斜杠转义、无 u」的
+// 成串写法会被整段跳过 —— 这一条用两种输入一起钉住。
+test("无转义的兆级文本零命中，且不吞掉含反斜杠的输入", () => {
+  const big = "普通正文".repeat(200000);
+  assert.equal(forEachEscapeRun(big, 3, () => { throw new Error("不该访问"); }), 0);
+  const mixed = big + THREE;
+  assert.equal(forEachEscapeRun(mixed, 3, () => {}), 1);
+});
