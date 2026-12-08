@@ -10,7 +10,7 @@
 
 命题：本文件写的判定规则有可计算的模型，与代码同构的那一层由定理固定，不靠读注释相信。
 
-- 证明项：`cd C:/Users/15066212pp/.pi/agent/formal && lake build` → 期望 rc=0（实测 rc=0，7 个构建任务）。
+- 证明项：`cd C:/Users/15066212pp/.pi/agent/formal && lake build` → 期望 rc=0。
 - 模型：`formal/Formal/Escape.lean`；定理：count_all、count_none、blocks_all、blocks_short。
 - 反例：把阈值比较改成相反方向、或换一种计数办法，对应定理不再成立，文件内已列出。
-- 边界：形式化覆盖判定模型（计数、阈值、容斥），不覆盖整仓语义；实现与模型的一致性由本仓测试与总检查支撑。
+- 边界：形式化覆盖判定模型（计数、阈值、容斥），不覆盖整仓语义；实现与模型的一致性由本仓测试与总检查支撑。模型文件在 `~/.pi/agent/formal/Formal/`，模块名与定理名可在盘上核对。
