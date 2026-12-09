@@ -36,6 +36,16 @@
 - `src/index.ts`：注册工具调用前的钩子。
 - `src/meta.ts`：规则元数据与覆盖入口。
 
+## 执行层：这三层骨架
+
+接线按三层骨架摆（`src/three-layer.ts`，唯一编辑出处是 `C:/Users/15066212pp/projects/three-layer/three-layer.mjs`）：
+
+- 观察：遍历工具参数里每个字符串，数出成串的转义段。
+- 裁决：默认放行，只有一条阻断规则命中才拦；规则写在 `src/index.ts` 的 `rules` 数组里，加规则不改流程。
+- 行动：返回 `block` 与理由；复核：把处数、个数、那段原本的字记进 `trace`。
+
+这条链与另外两处的骨架一致，由 `node scripts/check-three-layer.mjs` 判：改一处不同步，它就红。
+
 ## 元理论与签核
 
 规则的命题在 `src/meta.ts` 的 S0 节；反例是连续转义输入。引入检查是 `npm run verify` 返回 0，坏样本由总闸测试。
