@@ -1,4 +1,4 @@
-# SIGN-OFF（签字）· 依赖类型理论作为唯一元理论
+# SIGN-OFF（签字）· 宪法（可废止推理 + 直觉主义）+ 执行层
 
 本文件钉住三件事：元理论写在 `README.md`、判据（判断对错的依据）能跑、指纹对得上。指纹一变，签名作废。
 
@@ -9,7 +9,7 @@
 | 判据 | `node verify-dtt.mjs` → 期望 rc=0 |
 | 坏样本 | `node verify-dtt.mjs --selftest` → 期望 5/5 全红 |
 | 指纹一致 | `node scripts/check-dtt-fingerprint.mjs` → 期望 rc=0；本表那行与现值不同就红 |
-| 指纹 | `f8344d27f24b5e435ee49495592ee9dbb9f889d614d4fa258112b69b8eaf0afd` |
+| 指纹 | `6c5e687d2dedd07983474d1af7f65a92c7edc181ed902149df0e3ae0a7d88caa` |
 | 既有测试 | `npm test` |
 | sorry | 无 |
 
