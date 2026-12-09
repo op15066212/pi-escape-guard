@@ -7,6 +7,12 @@
 - 生效位置：`~/.pi/agent/extensions/pi-escape-guard/`；本机为项目仓库的 junction。
 - 能改哪里：本仓源码与文档；跨仓改动须检查各自 ownership。
 
+## 执行层：三层骨架
+
+`tool_call` 钩子按三层骨架摆（`src/three-layer.ts`）：观察转义段、裁决默认放行、行动返回 block、复核记处数。
+
+骨架的唯一编辑出处是 `C:/Users/15066212pp/projects/three-layer/three-layer.mjs`；改一处不同步，`node scripts/check-three-layer.mjs` 就红。
+
 ## 改之前
 
 - 先跑上面那条，拿到当前 rc；改完同一条必须还是 0。

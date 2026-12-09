@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { META, RULES, audit } from "../src/meta.ts";
 
-test("元理论是依赖类型理论", () => {
-  assert.equal(META, "依赖类型理论");
+test("元理论是宪法加三层骨架", () => {
+  assert.equal(META, "可废止推理 + 直觉主义（宪法）+ 三层骨架（执行层）");
 });
 
 test("每条规则四件齐", () => {
