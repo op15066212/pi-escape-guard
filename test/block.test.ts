@@ -42,7 +42,7 @@ test("tool_call：入参里有成串转义就拦，并解出它本该是什么",
     assert.equal(r?.block, true, "应当拦：" + JSON.stringify(r));
     // 只说「不许转义」模型可能不知道指哪几个字；reason 里要出现解码后的样子。
     assert.ok(r.reason.includes("你好世"), "reason 应当解出「你好世」，实际：" + r.reason);
-    assert.ok(/不要写转义/.test(r.reason), "reason 应当说清怎么改，实际：" + r.reason);
+    assert.ok(/禁止/.test(r.reason) && /直接写/.test(r.reason), "reason 要说出禁止什么、怎么改，实际：" + r.reason);
   } finally {
     fs.rmSync(CFG, { force: true });
   }
