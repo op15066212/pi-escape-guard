@@ -9,7 +9,7 @@
 | 判据 | `node verify-dtt.mjs` → 期望 rc=0 |
 | 坏样本 | `node verify-dtt.mjs --selftest` → 期望 5/5 全红 |
 | 指纹一致 | `node scripts/check-dtt-fingerprint.mjs` → 期望 rc=0；本表那行与现值不同就红 |
-| 指纹 | `f92267bca8694127788ce36f15bc558ec6efd43d87b34e310f2b0b799f95702d` |
+| 指纹 | `fbba3720e63357ad49009c66ebdc24871294baf59f545d9acaeeda5bc1b45f58` |
 | 既有测试 | `npm test` |
 | sorry | 无 |
 

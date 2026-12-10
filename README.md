@@ -44,7 +44,7 @@
 - 裁决：默认放行，只有一条阻断规则命中才拦；规则写在 `src/index.ts` 的 `rules` 数组里，加规则不改流程。
 - 行动：返回 `block` 与理由；复核：把处数、个数、那段原本的字记进 `trace`。
 
-许愿本身是元理论加元要求，不可退让：骨架里标 `meta: true` 的愿望永不进 `retracted`——缺证伪条件、超预算、或与更高优先级路线冲突时，都只落到 `pending` 留在议程上。判据 `node --test projects/three-layer/meta-wish.test.mjs` 期望 5 条全过。
+原要求是元要求，不可退让：骨架里标 `meta: true` 的愿望永不进 `retracted`——缺证伪条件、超预算、或与更高优先级路线冲突时，都只落到 `pending` 留在议程上。判据 `node --test projects/three-layer/meta-wish.test.mjs` 期望 5 条全过。
 
 这条链与另外两处的骨架一致，由 `node scripts/check-three-layer.mjs` 判：改一处不同步，它就红。
 
