@@ -66,11 +66,21 @@ export interface Interpretation {
   chosen: Candidate | null;
   alternatives: Candidate[];
   why: string;
+  evidence: Evidence[];
 }
+export interface Evidence {
+  id: string;
+  source: string | null;
+  at: string | null;
+  support: number;
+}
+
 export interface Candidate {
   id: string;
   goal?: string;
   support?: number;
+  source?: string;
+  at?: string;
   falsifier?: Falsifier;
   order?: number;
 }
@@ -93,6 +103,13 @@ export function interpret({ utterance, candidates = [] }: { utterance: string; c
     chosen,
     alternatives: chosen ? ranked.slice(1) : ranked,
     why: !top ? '没有候选解释' : chosen ? '支持度最高' : '支持度并列，不裁决',
+    // 溯源：每条候选留下来源与时刻，结论能追回哪句话、按什么依据、什么时候。
+    evidence: ranked.map((c) => ({
+      id: c.id,
+      source: c.source ?? null,
+      at: c.at ?? null,
+      support: c.support ?? 0,
+    })),
   };
 }
 
