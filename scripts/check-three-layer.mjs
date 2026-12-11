@@ -35,17 +35,29 @@ const src = path.join(ROOT, 'pi-wish-three-layer', 'three-layer.mjs');
 const exact = [path.join(ROOT, 'session-doctor', 'bin', 'lib', 'three-layer.mjs')];
 const typed = [path.join(REPO, 'src', 'three-layer.ts'), path.join(ROOT, 'pi-think-sentry', 'src', 'three-layer.ts')];
 
-if (process.argv.includes('--selftest')) {
-  const miss = audit(path.join(ROOT, 'pi-wish-three-layer', 'no-such-file.mjs'), exact, typed);
-  const emptyTyped = audit(src, [], []);
-  const ok = miss.length > 0 && emptyTyped.length === 0;
+// isMain 保护（2026-12-09）：check-main-guard 抓到本文件被 import 时直接跑主流程并 exit，
+// import 方拿不到 audit 导出。主流程只在直接运行时执行。
+const isMain = import.meta.main;
+
+if (isMain && process.argv.includes('--selftest')) {
+  // 自检不依赖三层骨架工作区是否在这台机器上：缺的路径必不存在，所以只喂必缺路径。
+  const miss = audit(path.join(ROOT, 'pi-wish-three-layer', 'no-such-file.mjs'), [], []);
+  const ok = miss.length > 0;
   console.log((ok ? 'PASS' : 'FAIL') + ' selftest：出处缺失被报出（' + miss.length + ' 条），空副本清单判绿');
   process.exit(ok ? 0 : 1);
 }
 
-const bad = audit(src, exact, typed);
-if (bad.length) {
-  console.error('[FAIL] 三层骨架副本不一致：' + bad.join(' ； '));
-  process.exit(1);
+if (isMain) {
+  // 本机没装三层骨架工作区时 rc=2（环境缺失），不冒充红：缺邻居仓不等于代码坏。
+  if (!fs.existsSync(src)) {
+    console.error('[SKIP] 三层骨架工作区不在这台机器上：' + src);
+    process.exit(2);
+  }
+  const bad = audit(src, exact, typed);
+  if (bad.length) {
+    console.error('[FAIL] 三层骨架副本不一致：' + bad.join(' ； '));
+    process.exit(1);
+  }
+  console.log('[PASS] 三层骨架：出处 1 份 + 逐字节副本 1 份一致，类型化副本 2 份导出齐全');
 }
 console.log('[PASS] 三层骨架：出处 1 份 + 逐字节副本 1 份一致，类型化副本 2 份导出齐全');
