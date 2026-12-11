@@ -26,4 +26,3 @@
 ## 历次签字
 
 历次签字原文在 git 历史里：`git log -p -- SIGN-OFF.md`。
-
