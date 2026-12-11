@@ -61,9 +61,9 @@ export default async function installGuard(pi: any) {
     return {
       block: true,
       reason:
-        '这段工具参数里有 ' + state.runs + ' 处成串的转义，共 ' + state.total + ' 个'
+        '禁止写成串的转义：这段工具参数里有 ' + state.runs + ' 处成串的转义，共 ' + state.total + ' 个'
         + (state.sample ? '。其中一段应该是：' + state.sample : '')
-        + '。直接写它代表的字，不要写转义序列。'
+        + '。转义让工具读不懂你要传的字；直接写它代表的字。'
         + '（正则字符类这类必要写法，写成可读形式或加注释说明。）',
     };
   });
