@@ -164,7 +164,9 @@ export function runStages<S extends Record<string, unknown>>(
   initial: Partial<S> = {},
   { resumeFrom = null }: { resumeFrom?: string | null } = {},
 ) {
-  const state = Object.assign({ trace: [], errors: [] }, initial) as unknown as S & {
+  	// SAFETY: initial 的形状由本函数签名 S 约束，但 Object.assign 的返回类型是 S 与默认值的交叉，
+	// TypeScript 无法在不引入额外泛型的情况下表达「补默认值后的形状」，所以显式越过一次并在此声明。
+	const state = Object.assign({ trace: [], errors: [] }, initial) as unknown as S & {
     trace: { stage: string; ok: boolean }[];
     errors: { stage: string; why: string }[];
   };
