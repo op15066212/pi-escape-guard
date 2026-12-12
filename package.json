@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "pi 扩展：把落进会话记录的字面 \\uXXXX 转义还原成它代表的字，只在两个源头槽位动手，代码上下文一律不碰。",
+  "description": "pi 扩展：在工具调用前检查连续 Unicode 转义段，超过配置阈值时拒绝调用。",
   "scripts": {
     "test": "node --experimental-strip-types --test test/*.test.ts",
     "verify": "node scripts/gate.mjs && node --experimental-strip-types --test test/*.test.ts && node bin/install-hooks.mjs --selftest",

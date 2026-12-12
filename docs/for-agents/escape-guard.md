@@ -17,7 +17,7 @@
 
 `tool_call` 钩子按三层骨架摆（`src/three-layer.ts`）：观察转义段、裁决默认放行、行动返回 block、复核记处数。
 
-骨架的唯一编辑出处是 `C:/Users/15066212pp/projects/three-layer/three-layer.mjs`；改一处不同步，`node scripts/check-three-layer.mjs` 就红。
+骨架的唯一编辑出处是 `C:/Users/15066212pp/projects/pi-wish-three-layer/three-layer.mjs`；改一处不同步，`node scripts/check-three-layer.mjs` 就红。
 
 ## 改之前
 
