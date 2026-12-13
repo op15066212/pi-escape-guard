@@ -80,3 +80,11 @@ test('非法门槛不做隐式转换，默认对象不共享可变状态', async
     assert.equal(readConfig().block.on, true);
   } finally { fs.rmSync(CFG, {force:true}); }
 });
+test('长转义只预览前 64 个单元，计数完整',async()=>{
+  const {h,CFG}=await setup();
+  try {
+    const r=await h.tool_call({input:{text:SEG3.repeat(2000)}});
+    assert.ok(r.block && r.reason.length < 250);
+    assert.match(r.reason,/6000 个/);
+  } finally { fs.rmSync(CFG,{force:true}); }
+});

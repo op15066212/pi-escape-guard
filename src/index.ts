@@ -28,7 +28,15 @@ export default async function installGuard(pi: any) {
           forEachEscapeRun(text, cfg.block.min, (_at, seg, count) => {
             runs += 1;
             total += count;
-            if (first === null) first = seg;
+            if (first === null) {
+              // 只解码预览，完整段仍用于计数。保留完整转义单元。
+              let end = 0;
+              for (let i = 0; i < Math.min(count, 64); i++) {
+                end += 6;
+                if (seg[end] === String.fromCharCode(92) && ['n', 't'].includes(seg[end + 1])) end += 2;
+              }
+              first = seg.slice(0, end) + (end < seg.length ? '…' : '');
+            }
           });
         };
         const walk = (v: unknown, depth: number): void => {
@@ -64,7 +72,7 @@ export default async function installGuard(pi: any) {
         '禁止写成串的转义：这段工具参数里有 ' + state.runs + ' 处成串的转义，共 ' + state.total + ' 个'
         + (state.sample ? '。其中一段应该是：' + state.sample : '')
         + '。转义让工具读不懂你要传的字；直接写它代表的字。'
-        + '（正则字符类这类必要写法，写成可读形式或加注释说明。）',
+        + '（代码和注释也会检查，添加注释不能豁免。）',
     };
   });
 }
