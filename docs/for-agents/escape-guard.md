@@ -1,28 +1,8 @@
-# escape-guard
+# 转义检查代码导航
 
-覆盖：本仓根
+从[用户示例](../../README.md)确认预期，修改前先区分输入解析、匹配和拦截三个环节。
 
-- 目的：`tool_call` 前检查工具参数里的连续 `\uXXXX` 段；达到 `block.min` 即拒绝调用。本插件不重写参数，也不编辑已经落盘（写进磁盘）的会话。
-- 机器判据：`npm run verify`（总闸、测试、指纹及安装钩子自测）。
-- 生效位置：`~/.pi/agent/extensions/pi-escape-guard/`；本机为项目仓库的 junction。
-- 能改哪里：本仓源码与文档；跨仓改动须检查各自 ownership。
-
-## 元理论与执行层
-
-唯一元理论是可废止推理的形式化：非单调逻辑 + TMS 真值维护 + Dung 论辩 + AGM 修订。三个自定义资产与它们的文档都按这四条主线判成立；没有本回合跑过的命令作证，不得声称完成。
-
-执行层是三层骨架，见下。每条规则都要有命题、命令与期望退出码、具体反例、第二入口给同一个答案；缺一件就只是排字。
-
-## 执行层：三层骨架
-
-`tool_call` 钩子按三层骨架摆（`src/three-layer.ts`）：观察转义段、裁决默认放行、行动返回 block、复核记处数。
-
-骨架的唯一编辑出处是 `C:/Users/15066212pp/projects/pi-wish-three-layer/three-layer.mjs`；改一处不同步，`node scripts/check-three-layer.mjs` 就红。
-
-## 改之前
-
-- 先跑上面那条，拿到当前 rc；改完同一条必须还是 0。
-- 只跑好样本会绿的不算判据：带 `--selftest` 的必须一起跑（总闸已经这么做）。
-- 配置默认值只有一处：`src/config.ts` 的 `DEFAULTS`。设置说明与它不一致时以代码为准。
-- `scripts/check-doc-accuracy.mjs` 检查 README、设置说明（`SETTINGS.md`）与 agent 文档中的配置键、默认值和路径。
-- `scripts/check-mirror.mjs` 对拍本仓与 think-sentry 的文档校验器；实现保持一致，文档源路径按各仓定义。
+- [入口](../../src/index.ts)：工具调用、嵌套参数遍历和拒绝理由。
+- [匹配](../../src/scan.ts)：连续段的语法与计数。按解析后的实际字符串构造样本。
+- [配置](../../src/config.ts)：默认值、环境变量和错误回退。修改后同步[设置](../../SETTINGS.md)。
+- [测试](../../test/)：先补边界样本，再按[复核说明](../../dtt/inject-audit.md)验证。不要为使测试通过而改动用户配置。
