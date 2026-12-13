@@ -66,3 +66,17 @@ test("配置每次调用现读：改完文件下一次调用就生效，不用�
     fs.rmSync(CFG, { force: true });
   }
 });
+
+test('非法门槛不做隐式转换，默认对象不共享可变状态', async () => {
+  const { CFG } = await setup();
+  try {
+    const { readConfig } = await import('../src/config.ts');
+    for (const min of [true, '1', [2], 1.5, 0, -2, Number.MAX_SAFE_INTEGER + 1]) {
+      fs.writeFileSync(CFG, JSON.stringify({block:{min}}));
+      assert.equal(readConfig().block.min, 3);
+    }
+    fs.writeFileSync(CFG, '{');
+    readConfig().block.on = false;
+    assert.equal(readConfig().block.on, true);
+  } finally { fs.rmSync(CFG, {force:true}); }
+});

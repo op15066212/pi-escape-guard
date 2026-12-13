@@ -27,18 +27,18 @@ export const DEFAULTS: Cfg = { on: true, block: { on: true, min: 3 } };
 export function readConfig(): Cfg {
   try {
     const j = JSON.parse(fs.readFileSync(configFile(), "utf8"));
-    const min = Number(j?.block?.min);
+    const min = j?.block?.min;
     return {
       on: j.on !== false,
       // 旧配置文件里没有 block 字段：不给就等于「用默认」，不是「关掉」。
       // 把它当关掉会让升级后静默失去拦截，那正是「配好了 ≠ 生效了」的另一种形状。
       block: {
         on: j?.block?.on !== false,
-        min: Number.isFinite(min) && min >= 1 ? Math.floor(min) : DEFAULTS.block.min,
+        min: Number.isSafeInteger(min) && min >= 1 ? min : DEFAULTS.block.min,
       },
     };
   } catch {
-    return { ...DEFAULTS };
+    return { ...DEFAULTS, block: { ...DEFAULTS.block } };
   }
 }
 
