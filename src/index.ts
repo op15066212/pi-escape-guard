@@ -8,7 +8,7 @@
 //
 // 配置在 tool_call 里现读，不进 session_start 缓存：改完配置下一次调用就生效。
 import type { ExtensionAPI, ToolCallEvent } from '@earendil-works/pi-coding-agent';
-import { ensureConfig, readConfig } from './config.ts';
+import { ensureConfig, readConfig, type Cfg } from './config.ts';
 import { forEachEscapeRun } from './scan.ts';
 import { answerSet, runStages, STAGE } from './three-layer.ts';
 
@@ -16,8 +16,7 @@ export default async function installGuard(pi: any) {
   ensureConfig();
 
   pi.on('tool_call', async (event: ToolCallEvent) => {
-    const cfg = readConfig();
-    if (!cfg.on || !cfg.block.on) return undefined;
+    let cfg: Cfg | undefined;
 
     const stages = {
       [STAGE.OBSERVE]: () => {
@@ -25,6 +24,9 @@ export default async function installGuard(pi: any) {
         let total = 0;
         let first: string | null = null;
         const scanText = (text: string) => {
+          if (!text.includes("\\u")) return;
+          cfg ??= readConfig();
+          if (!cfg.on || !cfg.block.on) return;
           forEachEscapeRun(text, cfg.block.min, (_at, seg, count) => {
             runs += 1;
             total += count;
@@ -71,8 +73,7 @@ export default async function installGuard(pi: any) {
       reason:
         '禁止写成串的转义：这段工具参数里有 ' + state.runs + ' 处成串的转义，共 ' + state.total + ' 个'
         + (state.sample ? '。其中一段应该是：' + state.sample : '')
-        + '。转义让工具读不懂你要传的字；直接写它代表的字。'
-        + '（代码和注释也会检查，添加注释不能豁免。）',
+        + '。请直接写原文（含代码和注释）。',
     };
   });
 }

@@ -88,3 +88,20 @@ test('长转义只预览前 64 个单元，计数完整',async()=>{
     assert.match(r.reason,/6000 个/);
   } finally { fs.rmSync(CFG,{force:true}); }
 });
+
+test('普通调用不重复读配置，出现候选才实时读一次', async () => {
+  const {h, CFG} = await setup();
+  const read = fs.readFileSync;
+  let reads = 0;
+  try {
+    fs.readFileSync = ((file: any, ...args: any[]) => {
+      if (String(file) === CFG) reads++;
+      return (read as any)(file, ...args);
+    }) as typeof read;
+    for (let i=0;i<50;i++) await h.tool_call({input:{path:'C:/work',text:'普通中文'}});
+    assert.equal(reads,0);
+    const segment=(String.fromCharCode(92)+'u4e00').repeat(3);
+    assert.ok((await h.tool_call({input:{a:segment,b:segment}})).block);
+    assert.equal(reads,1);
+  } finally { fs.readFileSync=read; fs.rmSync(CFG,{force:true}); }
+});

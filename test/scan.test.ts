@@ -82,3 +82,10 @@ test("无转义的兆级文本零命中，且不吞掉含反斜杠的输入", ()
   const mixed = big + THREE;
   assert.equal(forEachEscapeRun(mixed, 3, () => {}), 1);
 });
+
+test('大量普通路径不触发，路径末尾刚好到门槛仍须命中', () => {
+  const prefix=('C:'+BS+'Users'+BS+'work'+BS+'中文').repeat(5000);
+  assert.equal(forEachEscapeRun(prefix,3,()=>assert.fail()),0);
+  assert.deepEqual(findEscapeRuns(prefix+THREE,3).map(r=>r.at),[prefix.length]);
+  assert.equal(findEscapeRuns(THREE,3).length,1);
+});
