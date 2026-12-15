@@ -72,8 +72,8 @@ export default async function installGuard(pi: any) {
       block: true,
       reason:
         '禁止写成串的转义：这段工具参数里有 ' + state.runs + ' 处成串的转义，共 ' + state.total + ' 个'
-        + (state.sample ? '。其中一段应该是：' + state.sample : '')
-        + '。请直接写原文（含代码和注释）。',
+        + (state.sample ? '。解码样例（不代表原意）：' + state.sample : '')
+        + '。若目标是普通文本，请直接写原文。若原样转义是硬要求，保留原意并报告冲突。',
     };
   });
 }
