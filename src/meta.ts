@@ -1,4 +1,4 @@
-// 唯一元理论：《Agent 可废止推理的形式化 2026》。规则要有证据和反例；失效时复查依赖。
+// 唯一理论框架：双域协同 Agent。规则要有证据和反例；失效时复查依赖。
 // 形成、引入、消去、反例仅是核对规则的四个字段。
 
 // 默认值从 config.ts 引入，不在这里手写一遍（2026-11-25，pi 插件2 指出）。
@@ -6,7 +6,7 @@
 // 于是四件表描述的和代码做的是两件事，而这种不一致不影响任何运行结果。
 // 这里插值，改 DEFAULTS 就自动同步。
 import { DEFAULTS } from "./config.ts";
-export const META = "Agent 可废止推理的形式化 2026" as const;
+export const META = "https://github.com/op15066212/dual-domain-agent" as const;
 
 export type Piece = "形成" | "引入" | "消去" | "反例";
 
