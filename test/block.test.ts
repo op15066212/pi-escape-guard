@@ -48,6 +48,23 @@ test("tool_call：入参里有成串转义就拦，并解出它本该是什么",
   }
 });
 
+test("tool_call：解码样例不回显不可见控制字符，保留正文和计数", async () => {
+  const { h, CFG } = await setup();
+  try {
+    const units = ["u4f60", "u0007", "u0085", "u202e", "u2028", "ud800", "ud83d", "ude00"];
+    const original = units.map(unit => BS + unit).join("");
+    const event = Object.freeze({ input: Object.freeze({ content: original }) });
+    const r = await h["tool_call"](event);
+    assert.equal(r?.block, true);
+    assert.ok(r.reason.includes("共 8 个"));
+    assert.ok(r.reason.includes("你" + units.slice(1, 6).map(unit => BS + unit).join("") + "😀"));
+    assert.equal(/[\p{Cc}\p{Cs}\p{Bidi_Control}\u2028\u2029]/u.test(r.reason), false);
+    assert.equal(event.input.content, original);
+  } finally {
+    fs.rmSync(CFG, { force: true });
+  }
+});
+
 test("tool_call：两个转义（正则字符类）不拦——那是必要写法", async () => {
   const { h, CFG } = await setup();
   try {

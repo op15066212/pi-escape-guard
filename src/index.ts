@@ -12,6 +12,12 @@ import { ensureConfig, readConfig, type Cfg } from './config.ts';
 import { forEachEscapeRun } from './scan.ts';
 import { answerSet, runStages, STAGE } from './three-layer.ts';
 
+// 解码样例用于提示；不可见控制字符用可读转义表示，不改参数或判定。
+function previewText(text: string): string {
+  return text.replace(/[\p{Cc}\p{Cs}\p{Bidi_Control}\u2028\u2029]/gu,
+    ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
+}
+
 export default async function installGuard(pi: any) {
   ensureConfig();
 
@@ -50,7 +56,7 @@ export default async function installGuard(pi: any) {
         walk(event?.input ?? null, 0);
         let sample = '';
         if (first !== null) {
-          try { sample = JSON.parse('"' + first + '"'); } catch { sample = ''; }
+          try { sample = previewText(JSON.parse('"' + first + '"')); } catch { sample = ''; }
         }
         return { runs, total, sample };
       },
