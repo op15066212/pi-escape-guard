@@ -52,6 +52,30 @@ test("不再注册任何命令（还原与观察面都已删）", async () => {
   }
 });
 
+test("未变化的设置不用重复读文件，写入和删除后立即重新判断", async () => {
+  const { h, CFG } = await setup();
+  const saved = fs.readFileSync;
+  let reads = 0;
+  fs.readFileSync = ((file: unknown, ...options: unknown[]) => {
+    if (file === CFG) reads++;
+    return Reflect.apply(saved, fs, [file, ...options]);
+  }) as typeof saved;
+  const run = () => h["tool_call"]({ input: { content: SEG3 } });
+  try {
+    assert.equal((await run())?.block, true);
+    const initial = reads;
+    for (let i = 0; i < 100; i++) assert.equal((await run())?.block, true);
+    assert.equal(reads, initial);
+    fs.writeFileSync(CFG, '{"on":false}');
+    assert.equal(await run(), undefined);
+    fs.rmSync(CFG);
+    assert.equal((await run())?.block, true);
+  } finally {
+    fs.readFileSync = saved;
+    fs.rmSync(CFG, { force: true });
+  }
+});
+
 test("配置每次调用现读：改完文件下一次调用就生效，不用重装也不用重开会话", async () => {
   const { h, CFG } = await setup();
   try {
@@ -89,19 +113,18 @@ test('长转义只预览前 64 个单元，计数完整',async()=>{
   } finally { fs.rmSync(CFG,{force:true}); }
 });
 
-test('普通调用不重复读配置，出现候选才实时读一次', async () => {
+test('普通调用不查设置文件；带转义的单次调用只检查一次版本', async () => {
   const {h, CFG} = await setup();
-  const read = fs.readFileSync;
-  let reads = 0;
+  const stat = fs.statSync;
+  let checks = 0;
   try {
-    fs.readFileSync = ((file: any, ...args: any[]) => {
-      if (String(file) === CFG) reads++;
-      return (read as any)(file, ...args);
-    }) as typeof read;
+    fs.statSync = ((file: unknown, ...args: unknown[]) => {
+      if (file === CFG) checks++;
+      return Reflect.apply(stat, fs, [file, ...args]);
+    }) as typeof stat;
     for (let i=0;i<50;i++) await h.tool_call({input:{path:'C:/work',text:'普通中文'}});
-    assert.equal(reads,0);
-    const segment=(String.fromCharCode(92)+'u4e00').repeat(3);
-    assert.ok((await h.tool_call({input:{a:segment,b:segment}})).block);
-    assert.equal(reads,1);
-  } finally { fs.readFileSync=read; fs.rmSync(CFG,{force:true}); }
+    assert.equal(checks,0);
+    assert.ok((await h.tool_call({input:{a:SEG3,b:SEG3}})).block);
+    assert.equal(checks,1);
+  } finally { fs.statSync=stat; fs.rmSync(CFG,{force:true}); }
 });

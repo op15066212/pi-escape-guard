@@ -24,21 +24,30 @@ export const configFile = () => process.env.ESC_GUARD_CONFIG || path.join(plugin
 
 export const DEFAULTS: Cfg = { on: true, block: { on: true, min: 3 } };
 
+let cached: { file: string; revision: string; value: Cfg } | undefined;
+const copy = (cfg: Cfg): Cfg => ({ ...cfg, block: { ...cfg.block } });
+
 export function readConfig(): Cfg {
+  const file = configFile();
   try {
-    const j = JSON.parse(fs.readFileSync(configFile(), "utf8"));
+    const { dev, ino, size, mtimeNs, ctimeNs } = fs.statSync(file, { bigint: true });
+    const revision = [dev, ino, size, mtimeNs, ctimeNs].join(":");
+    if (cached?.file === file && cached.revision === revision) return copy(cached.value);
+    const j = JSON.parse(fs.readFileSync(file, "utf8"));
     const min = j?.block?.min;
-    return {
+    const value: Cfg = {
       on: j.on !== false,
-      // 旧配置文件里没有 block 字段：不给就等于「用默认」，不是「关掉」。
-      // 把它当关掉会让升级后静默失去拦截，那正是「配好了 ≠ 生效了」的另一种形状。
+      // 旧配置缺少 block 字段时沿用默认，不静默关闭拦截。
       block: {
         on: j?.block?.on !== false,
         min: Number.isSafeInteger(min) && min >= 1 ? min : DEFAULTS.block.min,
       },
     };
+    cached = { file, revision, value };
+    return copy(value);
   } catch {
-    return { ...DEFAULTS, block: { ...DEFAULTS.block } };
+    cached = undefined;
+    return copy(DEFAULTS);
   }
 }
 

@@ -6,7 +6,7 @@
 //   行动：返回 block；复核：把处数、个数和那段原本的字记下来。
 // 骨架不判定业务对错，业务规则仍在本文件里，所以改规则只改一处。
 //
-// 配置在 tool_call 里现读，不进 session_start 缓存：改完配置下一次调用就生效。
+// 只在参数含转义时检查配置版本：改完配置，下一次相关调用生效。
 import type { ExtensionAPI, ToolCallEvent } from '@earendil-works/pi-coding-agent';
 import { ensureConfig, readConfig, type Cfg } from './config.ts';
 import { forEachEscapeRun } from './scan.ts';
