@@ -48,14 +48,19 @@ test("tool_call：入参里有成串转义就拦，并解出它本该是什么",
   }
 });
 
-test("字面量 grep 只豁免查询字段，正常查询及原拦截边界保持", async () => {
+test("grep 查询表达式由 grep 解释，路径和写入仍拦截", async () => {
   const { h, CFG } = await setup();
   try {
     const run = h.tool_call;
     assert.equal(await run({ toolName: "grep", input: { literal: true, pattern: SEG3 } }), undefined);
     assert.equal(await run({ toolName: "grep", input: { literal: true, pattern: "ordinary" } }), undefined);
     assert.equal((await run({ toolName: "grep", input: { literal: true, pattern: SEG3, path: SEG3 } }))?.block, true);
-    assert.equal((await run({ toolName: "grep", input: { literal: false, pattern: SEG3 } }))?.block, true);
+    assert.equal(await run({ toolName: "grep", input: { literal: false, pattern: SEG3 } }), undefined);
+    assert.equal(await run({ toolName: "grep", input: { pattern: SEG3 } }), undefined);
+    assert.equal((await run({ toolName: "grep", input: { pattern: SEG3, path: SEG3 } }))?.block, true);
+    assert.equal(await run({ toolName: "ffgrep", input: { pattern: SEG3 } }), undefined);
+    assert.equal(await run({ toolName: "ffgrep", input: { pattern: "ordinary" } }), undefined);
+    assert.equal((await run({ toolName: "ffgrep", input: { pattern: SEG3, path: SEG3 } }))?.block, true);
     assert.equal((await run({ toolName: "write", input: { content: SEG3, literal: true } }))?.block, true);
   } finally {
     fs.rmSync(CFG, { force: true });
