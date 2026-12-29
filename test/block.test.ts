@@ -48,6 +48,20 @@ test("tool_call：入参里有成串转义就拦，并解出它本该是什么",
   }
 });
 
+test("字面量 grep 只豁免查询字段，正常查询及原拦截边界保持", async () => {
+  const { h, CFG } = await setup();
+  try {
+    const run = h.tool_call;
+    assert.equal(await run({ toolName: "grep", input: { literal: true, pattern: SEG3 } }), undefined);
+    assert.equal(await run({ toolName: "grep", input: { literal: true, pattern: "ordinary" } }), undefined);
+    assert.equal((await run({ toolName: "grep", input: { literal: true, pattern: SEG3, path: SEG3 } }))?.block, true);
+    assert.equal((await run({ toolName: "grep", input: { literal: false, pattern: SEG3 } }))?.block, true);
+    assert.equal((await run({ toolName: "write", input: { content: SEG3, literal: true } }))?.block, true);
+  } finally {
+    fs.rmSync(CFG, { force: true });
+  }
+});
+
 test("tool_call：解码样例不回显不可见控制字符，保留正文和计数", async () => {
   const { h, CFG } = await setup();
   try {

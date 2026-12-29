@@ -53,7 +53,14 @@ export default async function installGuard(pi: any) {
           else if (Array.isArray(v)) for (const x of v) walk(x, depth + 1);
           else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x, depth + 1);
         };
-        walk(event?.input ?? null, 0);
+        const input = event?.input as Record<string, unknown> | undefined;
+        if (event?.toolName === 'grep' && input?.literal === true && typeof input.pattern === 'string') {
+          // 字面量查询由 grep 按原样解释；不将查询文本当作待写入正文。
+          const { pattern: _pattern, ...otherInputs } = input;
+          walk(otherInputs, 0);
+        } else {
+          walk(input ?? null, 0);
+        }
         let sample = '';
         if (first !== null) {
           try { sample = previewText(JSON.parse('"' + first + '"')); } catch { sample = ''; }
