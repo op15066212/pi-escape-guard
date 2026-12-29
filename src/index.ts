@@ -1,7 +1,7 @@
-// 接线。这个插件只有一个动作：调用工具前，参数里有成串转义就拒绝执行。
+// 调用工具前检查受管字符串中的连续转义；只读检索的查询表达式由各工具解释。
 //
 // 形状来自三层骨架（src/three-layer.ts）：
-//   观察：把 event.input 里每个字符串的转义段数出来；
+//   观察：统计进入拦截范围的字符串；
 //   裁决：默认放行，命中阻断规则才拦（answerSet，带理由）；
 //   行动：返回 block；复核：把处数、个数和那段原本的字记下来。
 // 骨架不判定业务对错，业务规则仍在本文件里，所以改规则只改一处。
@@ -54,8 +54,8 @@ export default async function installGuard(pi: any) {
           else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x, depth + 1);
         };
         const input = event?.input as Record<string, unknown> | undefined;
-        if (event?.toolName === 'grep' && input?.literal === true && typeof input.pattern === 'string') {
-          // 字面量查询由 grep 按原样解释；不将查询文本当作待写入正文。
+        if ((event?.toolName === 'grep' || event?.toolName === 'ffgrep') && typeof input?.pattern === 'string') {
+          // 这两个只读入口各自解释查询语法；路径和其他字段仍检查。
           const { pattern: _pattern, ...otherInputs } = input;
           walk(otherInputs, 0);
         } else {
