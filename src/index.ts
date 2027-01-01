@@ -47,19 +47,30 @@ export default async function installGuard(pi: any) {
             }
           });
         };
-        const walk = (v: unknown, depth: number): void => {
-          if (depth > 20) return;
-          if (typeof v === 'string') scanText(v);
-          else if (Array.isArray(v)) for (const x of v) walk(x, depth + 1);
-          else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x, depth + 1);
+        // 深层 JSON 也要检查。只跳过当前祖先链上的环，保留不同字段的计数。
+        const walk = (root: unknown) => {
+          const active = new WeakSet<object>();
+          const stack: { value: unknown; leave?: boolean }[] = [{ value: root }];
+          while (stack.length) {
+            const { value, leave } = stack.pop()!;
+            if (typeof value === 'string') scanText(value);
+            else if (value && typeof value === 'object') {
+              if (leave) { active.delete(value); continue; }
+              if (active.has(value)) continue;
+              active.add(value);
+              stack.push({ value, leave: true });
+              const items = Array.isArray(value) ? value : Object.values(value);
+              for (let i = items.length - 1; i >= 0; i--) stack.push({ value: items[i] });
+            }
+          }
         };
         const input = event?.input as Record<string, unknown> | undefined;
         if ((event?.toolName === 'grep' || event?.toolName === 'ffgrep') && typeof input?.pattern === 'string') {
           // 这两个只读入口各自解释查询语法；路径和其他字段仍检查。
           const { pattern: _pattern, ...otherInputs } = input;
-          walk(otherInputs, 0);
+          walk(otherInputs);
         } else {
-          walk(input ?? null, 0);
+          walk(input ?? null);
         }
         let sample = '';
         if (first !== null) {

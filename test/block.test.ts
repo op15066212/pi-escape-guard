@@ -138,3 +138,18 @@ test("tool_call：序列化不了时宁漏不错杀", async () => {
     fs.rmSync(CFG, { force: true });
   }
 });
+
+test("深层写入也要检查，检索豁免只限顶层表达式", async () => {
+  const { h, CFG } = await setup();
+  try {
+    let payload: unknown = SEG3;
+    for (let i = 0; i < 40; i++) payload = [payload];
+    assert.equal(await h.tool_call({ toolName: "grep", input: { pattern: SEG3 } }), undefined);
+    const input = { pattern: SEG3, nested: { pattern: payload } };
+    assert.equal((await h.tool_call({ toolName: "grep", input }))?.block, true);
+    assert.equal((await h.tool_call({ toolName: "write", input: { payload } }))?.block, true);
+    assert.equal(await h.tool_call({ toolName: "write", input: { payload: "正常" } }), undefined);
+  } finally {
+    fs.rmSync(CFG, { force: true });
+  }
+});
